@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rejtinzi partija u Crnoj Gori</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f0ed;
+    --surface: #ffffff;
+    --surface2: #f5f5f2;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1c24;
+    --text2: #6b7280;
+    --text3: #9ca3af;
+    --accent: #b07d2e;
+    --pes: #e06010;
+    --dps: #cc2a40;
+    --df: #2878d8;
+    --dem: #7c5ce8;
+    --bs: #0f9960;
+    --ura: #d4700a;
+    --es: #d43090;
+    --r: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .hero {
+    background: linear-gradient(160deg, #e8e8e4 0%, #f0f0ed 60%);
+    border-bottom: 1px solid var(--border2);
+    padding: 3rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 360px; height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(176,125,46,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: #1a1c24;
+    max-width: 680px;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta span::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: block; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* TOP STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.active { border-color: rgba(255,255,255,0.25); }
+
+  .stat-card .party-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-card .current-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-card .change {
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .change.up { color: #4ade80; }
+  .change.down { color: #f87171; }
+  .change.neutral { color: var(--text3); }
+
+  .stat-card .peak-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 0.5rem;
+  }
+
+  /* CHART */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .chart-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .chart-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .toggle-all-btn {
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle-all-btn:hover { background: rgba(255,255,255,0.08); }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .legend-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    border: 1px solid transparent;
+    background: var(--surface2);
+    color: var(--text2);
+    user-select: none;
+  }
+
+  .legend-pill .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-pill.active {
+    color: var(--text);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .legend-pill:hover { transform: scale(1.04); }
+
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+  }
+
+  .election-marker {
+    position: absolute;
+    top: 0; bottom: 28px;
+    width: 1px;
+    background: rgba(232,201,122,0.25);
+    pointer-events: none;
+  }
+
+  .election-label {
+    position: absolute;
+    top: 4px;
+    font-size: 10px;
+    color: var(--accent);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* PARTY DETAIL CARDS */
+  .parties-section { margin-bottom: 2.5rem; }
+
+  .parties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .party-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .party-card:hover { border-color: var(--border2); }
+
+  .party-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.2rem;
+  }
+
+  .party-card-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .party-dot-lg {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .party-card-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .party-card-fullname {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+
+  .party-card-right {
+    text-align: right;
+  }
+
+  .party-card-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .party-card-change {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .chevron {
+    font-size: 14px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    margin-left: 8px;
+  }
+
+  .party-details {
+    display: none;
+    padding: 0 1.2rem 1.2rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+  }
+
+  .party-details.open { display: block; }
+
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .timeline-row:last-child { border-bottom: none; }
+
+  .timeline-date {
+    width: 90px;
+    flex-shrink: 0;
+    color: var(--text2);
+    font-size: 12px;
+  }
+
+  .timeline-bar-wrap {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 3px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .timeline-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .timeline-val {
+    width: 40px;
+    text-align: right;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .timeline-note {
+    font-size: 10px;
+    color: var(--text3);
+    font-style: italic;
+  }
+
+  /* QUOTE */
+  .quote-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r) var(--r) 0;
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    line-height: 0.5;
+    color: #b07d2e;
+    opacity: 0.25;
+    position: absolute;
+    top: 1.2rem;
+    right: 1.5rem;
+  }
+
+  .quote-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    font-weight: 300;
+    margin-bottom: 1rem;
+    max-width: 750px;
+  }
+
+  .quote-text em {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .quote-author {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* INSIGHTS */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.2rem;
+  }
+
+  .insight-icon {
+    font-size: 22px;
+    margin-bottom: 0.6rem;
+  }
+
+  .insight-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  .insight-text {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  /* SOURCES */
+  .sources {
+    font-size: 11px;
+    color: var(--text3);
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .sources span { display: flex; align-items: center; gap: 5px; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: fixed;
+    background: rgba(255,255,255,0.97);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    backdrop-filter: blur(8px);
+  }
+
+  .tooltip-title { font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+  .tooltip-row { display: flex; justify-content: space-between; gap: 16px; color: var(--text2); }
+  .tooltip-row strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    .hero { padding: 2rem 1rem 1.5rem; }
+    .chart-container { height: 260px; }
+    .stat-card .current-val { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Politička analiza · Crna Gora</div>
+  <h1>Rejtinzi partija<br><span>maj 2023 — april 2026</span></h1>
+  <div class="hero-meta">
+    <span>Maj 2023 – April 2026</span>
+    <span>7 partija praćeno</span>
+    <span>CEDEM · Spektrum analitika</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATS TOP -->
+  <p class="section-title">Trenutni rejting · April 2026</p>
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <!-- CHART -->
+  <div class="chart-wrap">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">Kretanje rejtinga po partijama</div>
+        <div class="chart-subtitle">Kliknite na legendu da sakrijete/prikažete partiju</div>
+      </div>
+      <button class="toggle-all-btn" id="toggleAll">Sakrij sve</button>
+    </div>
+    <div class="chart-legend" id="chartLegend"></div>
+    <div class="chart-container">
+      <canvas id="mainChart" role="img" aria-label="Linijski grafikon rejtinga 7 partija u Crnoj Gori od maja 2023 do aprila 2026"></canvas>
+    </div>
+  </div>
+
+  <!-- PARTY DETAIL CARDS -->
+  <p class="section-title">Detaljan pregled po partijama</p>
+  <div class="parties-grid" id="partiesGrid"></div>
+
+  <!-- QUOTE -->
+  <div class="quote-block" style="margin-top:2rem;">
+    <div class="quote-mark">"</div>
+    <p class="quote-text">
+      PES je bio <em>projekat rasta koji se sada normalizuje</em>, ZBCG je u fazi <em>mobilizacije i širenja</em>, dok DPS funkcioniše kao <em>stabilna politička infrastruktura</em> sa najčvršćim biračkim jezgom. Ako se ovi trendovi nastave, politička scena će se dodatno <em>polarizovati između tri relativno izjednačena bloka</em>, uz jasno slabljenje centrističkog prostora koji je PES inicijalno zauzimao.
+    </p>
+    <div class="quote-author">— Miloš Perović, politikolog</div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <p class="section-title" style="margin-top:2rem;">Ključni trendovi</p>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(249,115,22,0.15);color:#f97316;">PES</div>
+      <div class="insight-title">Pad s vrha</div>
+      <div class="insight-text">Pad od <strong>29,1% → 20,2%</strong> u tri godine. Gubitak od skoro 9 procentnih poena od maja 2023, uz stabilizaciju oko 20% od kraja 2025.</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(232,64,90,0.15);color:#e8405a;">DPS</div>
+      <div class="insight-title">Željezni birači</div>
+      <div class="insight-text">Najstabilnija partija: oscilacije u rasponu svega <strong>±3,1 pp</strong> tokom cijelog perioda. U aprilu 2026 dostiže maksimum — <strong>26,3%</strong>.</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(74,158,255,0.15);color:#2878d8;">ZBCG</div>
+      <div class="insight-title">Najdramatičniji rast</div>
+      <div class="insight-text">Sa <strong>13,2% → 23,5%</strong> između juna 2023. i septembra 2025. Rast od čak <strong>+10,3 pp</strong>. U aprilu 2026: NSD 15,1 + DNP 7,5.</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(167,139,250,0.15);color:#a78bfa;">Demokrate</div>
+      <div class="insight-title">Kontinuirani pad</div>
+      <div class="insight-text">Konstantno opadanje: sa <strong>11,1% na 6,4%</strong>. Jedina partija s gotovo neprekidnim negativnim trendom kroz cijeli period.</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(52,211,153,0.15);color:#34d399;">BS</div>
+      <div class="insight-title">Stabilnost manjeg igrača</div>
+      <div class="insight-text">Bošnjačka stranka oscilira između <strong>5,0% i 7,0%</strong>, bez značajnijeg rasta ili pada. Pouzdan elektorat etničke osnove.</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag" style="background:rgba(251,146,60,0.15);color:#fb923c;">URA / ES</div>
+      <div class="insight-title">Mali igrači — razne sudbine</div>
+      <div class="insight-text">URA pada s koalicionih 12,5% na <strong>3,4%</strong> (mart '24), ali se blago oporavlja na <strong>5,4%</strong>. ES (SDP+SD) raste s 4,1% na <strong>5,7%</strong> (jan '26).</div>
+    </div>
+  </div>
+
+  <!-- SOURCES -->
+  <div class="sources">
+    <span>Izvor: CEDEM (maj 2023, mart 2024, septembar 2025)</span>
+    <span>Izvor: Spektrum analitika (januar 2026, april 2026)</span>
+    <span>Izbori jun 2023: DIK (Državna izborna komisija)</span>
+    <span style="width:100%;padding-top:6px;border-top:1px solid rgba(0,0,0,0.06)">* Demokrate i GP URA nastupili su na izborima u junu 2023. kao koalicija s ukupnim rezultatom 12,5%. Individualni rejtinzi za taj period nisu mjereni zasebno.</span>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tooltip-title" id="tt-title"></div>
+  <div id="tt-rows"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const PARTIES = [
+  {
+    id: 'pes', name: 'PES', full: 'Pokret Evropa sad',
+    color: '#F97316',
+    data: [29.1, 25.5, 26.3, 20.3, 19.1, 20.2],
+    notes: ['', 'Izbori', '', '', '', ''],
+  },
+  {
+    id: 'dps', name: 'DUA', full: 'Demokratska partija socijalista',
+    color: '#e8405a',
+    data: [24.1, 23.2, 26.0, 25.8, 25.2, 26.3],
+    notes: ['', 'Izbori (+ SDP, SD, LP)', '', '', '', ''],
+  },
+  {
+    id: 'df', name: 'ZBCG', full: 'Za budućnost Crne Gore (NSD + DNP)',
+    color: '#4a9eff',
+    data: [13.2, 14.7, 15.5, 23.5, 20.1, 22.6],
+    notes: ['', 'Izbori', '', '', '', 'NSD 15,1% + DNP 7,5%'],
+  },
+  {
+    id: 'dem', name: 'Demokrate', full: 'Demokratska Crna Gora',
+    color: '#a78bfa',
+    data: [11.1, null, 10.0, 8.2, 9.2, 6.4],
+    notes: ['', '* Jun \'23: nastupili u koaliciji s GP URA (zajednički rezultat 12,5%)', '', '', '', ''],
+  },
+  {
+    id: 'bs', name: 'BS', full: 'Bošnjačka stranka',
+    color: '#34d399',
+    data: [5.1, 7.0, 5.3, 5.0, 5.6, 6.7],
+    notes: ['', 'Izbori', '', '', '', ''],
+  },
+  {
+    id: 'ura', name: 'URA', full: 'Građanski pokret URA',
+    color: '#fb923c',
+    data: [4.4, null, 3.4, 3.6, 3.4, 5.4],
+    notes: ['', '* Jun \'23: nastupili u koaliciji s Demokratama (zajednički rezultat 12,5%)', '', '', '', ''],
+  },
+  {
+    id: 'es', name: 'ES', full: 'Evropski savez (SDP + SD)',
+    color: '#f472b6',
+    data: [4.1, null, 4.5, 5.0, 5.7, 4.6],
+    notes: ['SDP + SD', 'SDP + SD/LP u koaliciji s DPS', 'SDP + SD', '', '', ''],
+  },
+];
+
+const LABELS = ["Maj '23", "Jun '23\n(Izbori)", "Mart '24", "Sept '25", "Jan '26", "Apr '26"];
+const LABELS_SHORT = ["Maj '23", "Jun '23", "Mart '24", "Sept '25", "Jan '26", "Apr '26"];
+
+let hidden = {};
+
+// STATS GRID
+function renderStats() {
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = '';
+  PARTIES.forEach(p => {
+    const last = p.data[p.data.length - 1];
+    const prev = p.data[p.data.length - 2];
+    const diff = last - prev;
+    const max = Math.max(...p.data.filter(v => v !== null));
+    const card = document.createElement('div');
+    card.className = 'stat-card' + (hidden[p.id] ? '' : ' active');
+    card.style.cssText = `border-top-color:${p.color};`;
+    card.innerHTML = `
+      <div class="party-name" style="color:${p.color}">${p.name}</div>
+      <div class="current-val">${last !== null ? last.toFixed(1) : 'N/A'}<span style="font-size:1rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--text2)">%</span></div>
+      <div class="change ${diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral'}">
+        ${diff > 0 ? '▲' : diff < 0 ? '▼' : '—'} ${Math.abs(diff).toFixed(1)} pp (vs jan '26)
+      </div>
+      <div class="peak-label">Vrh: ${max.toFixed(1)}% · Maj '23 – Apr '26</div>
+    `;
+    card.style.setProperty('--bar-color', p.color);
+    card.addEventListener('click', () => toggleParty(p.id));
+    grid.appendChild(card);
+  });
+}
+
+// CHART
+let chart;
+function buildChart() {
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  const datasets = PARTIES.map(p => ({
+    label: p.name,
+    data: p.data,
+    borderColor: p.color,
+    backgroundColor: p.color + '18',
+    borderWidth: 2.5,
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    pointBackgroundColor: p.color,
+    pointBorderColor: '#f0f0ed',
+    pointBorderWidth: 2,
+    tension: 0.35,
+    spanGaps: true,
+    hidden: !!hidden[p.id],
+  }));
+
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: LABELS_SHORT, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(255,255,255,0.97)',
+          borderColor: 'rgba(0,0,0,0.12)',
+          borderWidth: 1,
+          titleColor: '#1a1c24',
+          bodyColor: '#6b7280',
+          titleFont: { family: 'DM Sans', size: 13, weight: '600' },
+          bodyFont: { family: 'DM Sans', size: 12 },
+          padding: 12,
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed.y;
+              if (v === null) return ` ${ctx.dataset.label}: N/A`;
+              return ` ${ctx.dataset.label}: ${v.toFixed(1)}%`;
+            }
+          }
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { color: '#9ca3af', font: { family: 'DM Sans', size: 11 }, autoSkip: false },
+          border: { color: 'rgba(0,0,0,0.08)' },
+        },
+        y: {
+          min: 0, max: 34,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            color: '#9ca3af', font: { family: 'DM Sans', size: 11 },
+            callback: v => v + '%',
+            stepSize: 5,
+          },
+          border: { color: 'rgba(255,255,255,0.07)' },
+        }
+      },
+    }
+  });
+}
+
+// LEGEND
+function buildLegend() {
+  const leg = document.getElementById('chartLegend');
+  leg.innerHTML = '';
+  PARTIES.forEach(p => {
+    const pill = document.createElement('div');
+    pill.className = 'legend-pill' + (hidden[p.id] ? '' : ' active');
+    pill.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}`;
+    pill.addEventListener('click', () => toggleParty(p.id));
+    leg.appendChild(pill);
+  });
+}
+
+function toggleParty(id) {
+  hidden[id] = !hidden[id];
+  if (chart) {
+    const idx = PARTIES.findIndex(p => p.id === id);
+    chart.data.datasets[idx].hidden = !!hidden[id];
+    chart.update();
+  }
+  renderStats();
+  buildLegend();
+  renderPartyCards();
+}
+
+// Toggle all
+let allHidden = false;
+document.getElementById('toggleAll').addEventListener('click', function() {
+  allHidden = !allHidden;
+  PARTIES.forEach(p => { hidden[p.id] = allHidden; });
+  if (chart) {
+    chart.data.datasets.forEach(d => d.hidden = allHidden);
+    chart.update();
+  }
+  this.textContent = allHidden ? 'Prikaži sve' : 'Sakrij sve';
+  renderStats();
+  buildLegend();
+  renderPartyCards();
+});
+
+// PARTY CARDS
+function renderPartyCards() {
+  const grid = document.getElementById('partiesGrid');
+  const existing = grid.querySelectorAll('.party-card');
+  if (existing.length > 0) {
+    existing.forEach(c => {
+      const id = c.dataset.id;
+      const p = PARTIES.find(x => x.id === id);
+      if (!p) return;
+      const last = p.data[p.data.length - 1];
+      const prev = p.data[p.data.length - 2];
+      const diff = last !== null ? (last - prev) : 0;
+      const valEl = c.querySelector('.party-card-val');
+      const changeEl = c.querySelector('.party-card-change');
+      if (valEl) valEl.textContent = last !== null ? last.toFixed(1) + '%' : 'N/A';
+      if (changeEl) {
+        changeEl.textContent = (diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : '— ') + Math.abs(diff).toFixed(1) + ' pp vs jan \'26';
+        changeEl.style.color = diff > 0 ? '#4ade80' : diff < 0 ? '#f87171' : '#5a6070';
+      }
+      return;
+    });
+    return;
+  }
+
+  grid.innerHTML = '';
+  PARTIES.forEach(p => {
+    const last = p.data[p.data.length - 1];
+    const prev = p.data[p.data.length - 2];
+    const diff = last !== null ? (last - prev) : 0;
+    const maxVal = Math.max(...p.data.filter(v => v !== null));
+
+    const card = document.createElement('div');
+    card.className = 'party-card';
+    card.dataset.id = p.id;
+
+    const timelineRows = LABELS_SHORT.map((label, i) => {
+      const val = p.data[i];
+      const note = p.notes[i];
+      const isCoalitionNote = note && note.startsWith('*');
+      if (val === null) return `
+        <div class="timeline-row" style="${isCoalitionNote ? 'background:rgba(0,0,0,0.02);border-radius:6px;padding:6px 8px;' : ''}">
+          <div class="timeline-date" style="color:var(--text3)">${label}${isCoalitionNote ? ' *' : ''}</div>
+          <div style="flex:1;font-size:11px;color:var(--text3);font-style:italic;">${isCoalitionNote ? 'Nastupili u koaliciji — v. fusnotu' : '—'}</div>
+          <div class="timeline-val" style="color:var(--text3)">—</div>
+        </div>`;
+      const pct = (val / 35 * 100).toFixed(1);
+      return `
+        <div class="timeline-row">
+          <div class="timeline-date">${label}</div>
+          <div class="timeline-bar-wrap"><div class="timeline-bar" style="width:${pct}%;background:${p.color}40;border-right:2px solid ${p.color}"></div></div>
+          <div class="timeline-val" style="color:${p.color}">${val.toFixed(1)}%</div>
+          ${p.notes[i] ? `<div class="timeline-note">${p.notes[i]}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    const hasCoalitionNote = p.notes.some(n => n && n.startsWith('*'));
+    const nameSuffix = hasCoalitionNote ? ' <sup style="font-size:9px;color:var(--text3)">*</sup>' : '';
+
+    card.innerHTML = `
+      <div class="party-card-header">
+        <div class="party-card-left">
+          <div class="party-dot-lg" style="background:${p.color}22;color:${p.color};font-size:10px;font-weight:700">${p.name}</div>
+          <div>
+            <div class="party-card-name" style="color:${p.color}">${p.name}${nameSuffix}</div>
+            <div class="party-card-fullname">${p.full}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div class="party-card-right">
+            <div class="party-card-val" style="color:${p.color}">${last !== null ? last.toFixed(1) + '%' : 'N/A'}</div>
+            <div class="party-card-change" style="color:${diff > 0 ? '#4ade80' : diff < 0 ? '#f87171' : '#5a6070'}">
+              ${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : '— '}${Math.abs(diff).toFixed(1)} pp
+            </div>
+          </div>
+          <div class="chevron">›</div>
+        </div>
+      </div>
+      <div class="party-details" id="details-${p.id}">
+        <div style="padding-top:0.75rem">${timelineRows}</div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      const det = document.getElementById('details-' + p.id);
+      const ch = card.querySelector('.chevron');
+      det.classList.toggle('open');
+      ch.style.transform = det.classList.contains('open') ? 'rotate(90deg)' : '';
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+// INIT
+renderStats();
+buildLegend();
+buildChart();
+renderPartyCards();
+</script>
+</body>
+</html>
